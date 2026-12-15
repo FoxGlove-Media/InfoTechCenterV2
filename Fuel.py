@@ -6,7 +6,10 @@ import math
 import random
 
 
+import sys
+
 sys.path.insert(0, r".\packages")
+
 import tkintermapview
 import requests
 
