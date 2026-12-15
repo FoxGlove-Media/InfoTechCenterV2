@@ -35,12 +35,13 @@ BLUE_BUTTON = "#0878B9"
 
 
 # ==========================================
-# LOCATION
+# VEHICLE LOCATION
 # ==========================================
 
-LOCATION_NAME = "Kalamazoo, MI"
+LOCATION_NAME = "Dollar General"
 
-# Simulated vehicle coordinates
+VEHICLE_ADDRESS = "5183 W D Ave, Kalamazoo, MI"
+
 LATITUDE = 42.3760
 LONGITUDE = -85.6524
 
