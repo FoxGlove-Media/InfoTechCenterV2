@@ -378,14 +378,16 @@ tk.Label(
 
 alert_label = tk.Label(
     alert_card,
-    text="Waiting for weather information...",
-    font=("Arial", 11),
+    text="Checking official weather alerts...",
+    font=("Arial", 10),
     fg=WHITE,
     bg=PANEL,
-    wraplength=580
+    wraplength=590,
+    justify="left"
 )
 
 alert_label.pack(anchor="w", padx=15)
+
 
 
 # ==========================================
@@ -681,10 +683,162 @@ def weather_error(error):
 
     print("WEATHER ERROR:", error)
 
+# ==========================================
+# NATIONAL WEATHER SERVICE ALERTS
+# ==========================================
+
+def get_alerts():
+
+    url = (
+        "https://api.weather.gov/alerts/active?"
+        f"point={LATITUDE},{LONGITUDE}"
+    )
+
+    try:
+
+        request = urllib.request.Request(
+            url,
+            headers={
+                "User-Agent": "InfoTechCenterV2/1.2",
+                "Accept": "application/geo+json"
+            }
+        )
+
+        with urllib.request.urlopen(
+            request,
+            timeout=15
+        ) as response:
+
+            data = json.loads(
+                response.read().decode("utf-8")
+            )
+
+        window.after(
+            0,
+            lambda: update_alerts(data)
+        )
+
+    except Exception as error:
+
+        window.after(
+            0,
+            lambda: alert_error(str(error))
+        )
+
+
+# ==========================================
+# DISPLAY WEATHER ALERTS
+# ==========================================
+
+def update_alerts(data):
+
+    features = data.get("features", [])
+
+    if not features:
+
+        alert_card.config(
+            highlightbackground="#20C875"
+        )
+
+        alert_label.config(
+            text="NO ACTIVE WEATHER ALERTS\n"
+                 "No official NWS alerts for the vehicle's location.",
+            fg=GREEN
+        )
+
+        print("NWS: No active alerts.")
+
+        return
+
+    # Get the most relevant alert.
+    # NWS generally returns active alerts by relevance.
+
+    alert = features[0]
+    properties = alert.get("properties", {})
+
+    event = properties.get(
+        "event", "Weather Alert"
+    )
+
+    severity = properties.get(
+        "severity", "Unknown"
+    )
+
+    headline = properties.get(
+        "headline", ""
+    )
+
+    if not headline:
+        headline = properties.get(
+            "description", "See official alert details."
+        )
+
+    # Select border color based on severity.
+
+    severity_colors = {
+        "Extreme": "#FF3030",
+        "Severe": "#E74C3C",
+        "Moderate": "#E67E22",
+        "Minor": YELLOW,
+        "Unknown": YELLOW
+    }
+
+    border_color = severity_colors.get(
+        severity, YELLOW
+    )
+
+    alert_card.config(
+        highlightbackground=border_color
+    )
+
+    # Keep the headline short enough for the dashboard.
+
+    headline = headline.replace("\n", " ").strip()
+
+    if len(headline) > 130:
+        headline = headline[:127] + "..."
+
+    alert_text = (
+        f"{severity.upper()} - {event}\n"
+        f"{headline}"
+    )
+
+    if len(features) > 1:
+        alert_text += (
+            f"\n+ {len(features) - 1} additional active alert(s)"
+        )
+
+    alert_label.config(
+        text=alert_text,
+        fg=WHITE
+    )
+
+    print("ACTIVE NWS ALERT:", event)
+    print("SEVERITY:", severity)
+
+
+# ==========================================
+# ALERT CONNECTION ERROR
+# ==========================================
+
+def alert_error(error):
+
+    alert_card.config(
+        highlightbackground=YELLOW
+    )
+
+    alert_label.config(
+        text="UNABLE TO CHECK OFFICIAL WEATHER ALERTS\n"
+             "Please check your internet connection and retry.",
+        fg=YELLOW
+    )
+
+    print("NWS ALERT ERROR:", error)
 
 # ==========================================
 # REFRESH BUTTON
 # ==========================================
+
 
 def refresh_display():
 
@@ -698,10 +852,20 @@ def refresh_display():
         fg=YELLOW
     )
 
+    # Get live weather
+
     threading.Thread(
         target=get_weather,
         daemon=True
     ).start()
+
+    # Get official NWS alerts
+
+    threading.Thread(
+        target=get_alerts,
+        daemon=True
+    ).start()
+
 
 
 refresh_button = tk.Button(
