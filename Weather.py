@@ -1,11 +1,16 @@
 
 import tkinter as tk
 from datetime import datetime
+import urllib.request
+import urllib.parse
+import json
+import threading
 
 
 # ==========================================
-# INFOTECHCENTER V2 - WEATHER SYSTEM
-# VERSION 1.1
+# INFOTECHCENTER V2
+# WEATHER SYSTEM V1.2
+# LIVE WEATHER
 # ==========================================
 
 window = tk.Tk()
@@ -27,6 +32,17 @@ WHITE = "#F4F8FC"
 GRAY = "#AAB7C4"
 YELLOW = "#F1C40F"
 BLUE_BUTTON = "#0878B9"
+
+
+# ==========================================
+# LOCATION
+# ==========================================
+
+LOCATION_NAME = "Kalamazoo, MI"
+
+# Simulated vehicle coordinates
+LATITUDE = 42.3760
+LONGITUDE = -85.6524
 
 
 # ==========================================
@@ -88,8 +104,6 @@ tk.Label(
     bg=BG
 ).pack(side="right", padx=10)
 
-# Header bottom line
-
 tk.Frame(
     window,
     bg=ACCENT,
@@ -107,7 +121,7 @@ top_section.pack_propagate(False)
 
 
 # ==========================================
-# CURRENT WEATHER PANEL
+# CURRENT WEATHER
 # ==========================================
 
 current_card = create_card(
@@ -120,103 +134,96 @@ current_card.pack(side="left", fill="y", padx=(0, 10))
 
 card_title(current_card, "CURRENT WEATHER")
 
-weather_display = tk.Frame(
-    current_card,
-    bg=PANEL
-)
+weather_display = tk.Frame(current_card, bg=PANEL)
 weather_display.pack(fill="both", expand=True, padx=15)
-
-# Weather icon
 
 icon_frame = tk.Frame(weather_display, bg=PANEL)
 icon_frame.pack(side="left", padx=12)
 
-tk.Label(
+weather_icon = tk.Label(
     icon_frame,
     text="☁",
     font=("Segoe UI Symbol", 72),
     fg=WHITE,
     bg=PANEL
-).pack()
+)
+weather_icon.pack()
 
-tk.Label(
+snow_icon = tk.Label(
     icon_frame,
     text="❄  ❄  ❄",
     font=("Segoe UI Symbol", 19),
     fg=LIGHT_BLUE,
     bg=PANEL
-).pack()
-
-# Temperature information
-
-temperature_frame = tk.Frame(
-    weather_display,
-    bg=PANEL
 )
+snow_icon.pack()
+
+temperature_frame = tk.Frame(weather_display, bg=PANEL)
 temperature_frame.pack(side="left", padx=10, fill="y")
 
-tk.Label(
+temperature_label = tk.Label(
     temperature_frame,
-    text="29°F",
+    text="--°F",
     font=("Arial", 59, "bold"),
     fg=WHITE,
     bg=PANEL
-).pack(anchor="w")
+)
+temperature_label.pack(anchor="w")
 
-tk.Label(
+condition_label = tk.Label(
     temperature_frame,
-    text="Snow",
+    text="Loading...",
     font=("Arial", 24, "bold"),
     fg=ACCENT,
     bg=PANEL
-).pack(anchor="w")
+)
+condition_label.pack(anchor="w")
 
-tk.Label(
+feels_label = tk.Label(
     temperature_frame,
-    text="Feels Like: 20°F",
+    text="Feels Like: --°F",
     font=("Arial", 15),
     fg=WHITE,
     bg=PANEL
-).pack(anchor="w", pady=4)
+)
+feels_label.pack(anchor="w", pady=4)
 
-# Location
-
-tk.Label(
+location_label = tk.Label(
     current_card,
-    text="📍  Kalamazoo, MI",
+    text="📍  " + LOCATION_NAME,
     font=("Arial", 15),
     fg=LIGHT_BLUE,
     bg=PANEL
-).pack(anchor="w", padx=20, pady=(0, 9))
+)
+location_label.pack(anchor="w", padx=20, pady=(0, 9))
 
 
 # ==========================================
-# WEATHER CONDITIONS PANEL
+# WEATHER CONDITIONS
 # ==========================================
 
 conditions_card = create_card(
     top_section,
     width=350,
-    height=210
+    height=235
 )
 
 conditions_card.pack(side="right", fill="y")
 
 card_title(conditions_card, "CONDITIONS")
 
+condition_values = {}
+
 conditions = [
-    ("Wind Speed:", "8 mph NW"),
-    ("Humidity:", "87%"),
-    ("Visibility:", "1.0 mi"),
-    ("Pressure:", "29.92 inHg")
+    "Wind Speed:",
+    "Humidity:",
+    "Visibility:",
+    "Pressure:"
 ]
 
-for name, value in conditions:
+for name in conditions:
 
-    row = tk.Frame(
-        conditions_card,
-        bg=PANEL
-    )
+    row = tk.Frame(conditions_card, bg=PANEL)
     row.pack(fill="x", padx=15, pady=7)
 
     tk.Label(
@@ -227,16 +234,17 @@ for name, value in conditions:
         bg=PANEL
     ).pack(side="left")
 
-    tk.Label(
+    value_label = tk.Label(
         row,
-        text=value,
+        text="--",
         font=("Arial", 13, "bold"),
         fg=LIGHT_BLUE,
         bg=PANEL
-    ).pack(side="right")
+    )
 
+    value_label.pack(side="right")
 
-# Last updated
+    condition_values[name] = value_label
 
 tk.Frame(
     conditions_card,
@@ -246,11 +254,12 @@ tk.Frame(
 
 updated_label = tk.Label(
     conditions_card,
-    text="Last Updated: --:--",
-    font=("Arial", 11),
+    text="Last Updated: Waiting...",
+    font=("Arial", 10),
     fg=GRAY,
     bg=PANEL
 )
+
 updated_label.pack(pady=2)
 
 
@@ -268,26 +277,14 @@ forecast_card.pack(fill="x", padx=15, pady=10)
 
 card_title(forecast_card, "5-DAY FORECAST")
 
-forecast_frame = tk.Frame(
-    forecast_card,
-    bg=PANEL
-)
+forecast_frame = tk.Frame(forecast_card, bg=PANEL)
 forecast_frame.pack(fill="both", expand=True, padx=10, pady=(0, 8))
 
-forecast_data = [
-    ("TODAY", "❄", "32°", "24°"),
-    ("TUE", "❄", "30°", "20°"),
-    ("WED", "☁", "34°", "22°"),
-    ("THU", "☀", "37°", "25°"),
-    ("FRI", "🌧", "40°", "28°")
-]
+forecast_labels = []
 
-for index, (day, icon, high, low) in enumerate(forecast_data):
+for index in range(5):
 
-    day_frame = tk.Frame(
-        forecast_frame,
-        bg=PANEL
-    )
+    day_frame = tk.Frame(forecast_frame, bg=PANEL)
 
     day_frame.pack(
         side="left",
@@ -295,45 +292,36 @@ for index, (day, icon, high, low) in enumerate(forecast_data):
         expand=True
     )
 
-    tk.Label(
+    day_label = tk.Label(
         day_frame,
-        text=day,
+        text="---",
         font=("Arial", 13, "bold"),
         fg=WHITE,
         bg=PANEL
-    ).pack(pady=(0, 2))
+    )
+    day_label.pack(pady=(0, 2))
 
-    tk.Label(
+    icon_label = tk.Label(
         day_frame,
-        text=icon,
+        text="☁",
         font=("Segoe UI Emoji", 29),
         fg=LIGHT_BLUE,
         bg=PANEL
-    ).pack(pady=1)
-
-    temperature_row = tk.Frame(
-        day_frame,
-        bg=PANEL
     )
-    temperature_row.pack()
+    icon_label.pack(pady=1)
 
-    tk.Label(
-        temperature_row,
-        text=high,
-        font=("Arial", 14, "bold"),
-        fg=WHITE,
-        bg=PANEL
-    ).pack(side="left")
-
-    tk.Label(
-        temperature_row,
-        text=" / " + low,
+    temp_label = tk.Label(
+        day_frame,
+        text="--° / --°",
         font=("Arial", 14, "bold"),
         fg=LIGHT_BLUE,
         bg=PANEL
-    ).pack(side="left")
+    )
+    temp_label.pack(pady=2)
 
-    # Divider between forecast days
+    forecast_labels.append(
+        (day_label, icon_label, temp_label)
+    )
 
     if index < 4:
 
@@ -349,7 +337,7 @@ for index, (day, icon, high, low) in enumerate(forecast_data):
 
 
 # ==========================================
-# BOTTOM SECTION
+# WEATHER ALERTS
 # ==========================================
 
 bottom_section = tk.Frame(
@@ -365,11 +353,6 @@ bottom_section.pack(
 )
 
 bottom_section.pack_propagate(False)
-
-
-# ==========================================
-# WEATHER ALERT PANEL
-# ==========================================
 
 alert_card = create_card(
     bottom_section,
@@ -392,13 +375,310 @@ tk.Label(
     bg=PANEL
 ).pack(anchor="w", padx=15, pady=(8, 2))
 
-tk.Label(
+alert_label = tk.Label(
     alert_card,
-    text="Winter Weather Advisory - Sample Alert",
-    font=("Arial", 12),
+    text="Waiting for weather information...",
+    font=("Arial", 11),
     fg=WHITE,
-    bg=PANEL
-).pack(anchor="w", padx=15)
+    bg=PANEL,
+    wraplength=580
+)
+
+alert_label.pack(anchor="w", padx=15)
+
+
+# ==========================================
+# WEATHER CODE TRANSLATION
+# ==========================================
+
+def get_weather_description(code):
+
+    weather_codes = {
+        0: ("Clear Sky", "☀"),
+        1: ("Mostly Clear", "🌤"),
+        2: ("Partly Cloudy", "⛅"),
+        3: ("Overcast", "☁"),
+        45: ("Fog", "🌫"),
+        48: ("Fog", "🌫"),
+        51: ("Light Drizzle", "🌧"),
+        53: ("Drizzle", "🌧"),
+        55: ("Heavy Drizzle", "🌧"),
+        56: ("Freezing Drizzle", "🌨"),
+        57: ("Freezing Drizzle", "🌨"),
+        61: ("Light Rain", "🌧"),
+        63: ("Rain", "🌧"),
+        65: ("Heavy Rain", "🌧"),
+        66: ("Freezing Rain", "🌨"),
+        67: ("Freezing Rain", "🌨"),
+        71: ("Light Snow", "🌨"),
+        73: ("Snow", "❄"),
+        75: ("Heavy Snow", "❄"),
+        77: ("Snow Grains", "❄"),
+        80: ("Rain Showers", "🌦"),
+        81: ("Rain Showers", "🌧"),
+        82: ("Heavy Showers", "🌧"),
+        85: ("Snow Showers", "🌨"),
+        86: ("Heavy Snow Showers", "❄"),
+        95: ("Thunderstorm", "⛈"),
+        96: ("Thunderstorm", "⛈"),
+        99: ("Thunderstorm", "⛈")
+    }
+
+    return weather_codes.get(code, ("Unknown", "☁"))
+
+
+# ==========================================
+# WIND DIRECTION
+# ==========================================
+
+def get_wind_direction(degrees):
+
+    directions = [
+        "N", "NNE", "NE", "ENE",
+        "E", "ESE", "SE", "SSE",
+        "S", "SSW", "SW", "WSW",
+        "W", "WNW", "NW", "NNW"
+    ]
+
+    index = int((degrees + 11.25) / 22.5) % 16
+
+    return directions[index]
+
+
+# ==========================================
+# GET WEATHER FROM OPEN-METEO
+# ==========================================
+
+def get_weather():
+
+    parameters = {
+        "latitude": LATITUDE,
+        "longitude": LONGITUDE,
+
+        "current": (
+            "temperature_2m,"
+            "relative_humidity_2m,"
+            "apparent_temperature,"
+            "weather_code,"
+            "wind_speed_10m,"
+            "wind_direction_10m,"
+            "surface_pressure"
+        ),
+
+        "hourly": "visibility",
+
+        "daily": (
+            "weather_code,"
+            "temperature_2m_max,"
+            "temperature_2m_min"
+        ),
+
+        "temperature_unit": "fahrenheit",
+        "wind_speed_unit": "mph",
+        "timezone": "auto",
+        "forecast_days": 5
+    }
+
+    url = (
+        "https://api.open-meteo.com/v1/forecast?"
+        + urllib.parse.urlencode(parameters)
+    )
+
+    try:
+
+        request = urllib.request.Request(
+            url,
+            headers={"User-Agent": "InfoTechCenterV2"}
+        )
+
+        with urllib.request.urlopen(
+            request,
+            timeout=15
+        ) as response:
+
+            data = json.loads(response.read().decode("utf-8"))
+
+        window.after(
+            0,
+            lambda: update_weather(data)
+        )
+
+    except Exception as error:
+
+        window.after(
+            0,
+            lambda: weather_error(str(error))
+        )
+
+
+# ==========================================
+# UPDATE WEATHER DISPLAY
+# ==========================================
+
+def update_weather(data):
+
+    current = data["current"]
+    daily = data["daily"]
+
+    # Current weather
+
+    temperature_label.config(
+        text=f"{round(current['temperature_2m'])}°F"
+    )
+
+    description, icon = get_weather_description(
+        current["weather_code"]
+    )
+
+    condition_label.config(text=description)
+
+    weather_icon.config(text=icon)
+
+    if "Snow" in description:
+        snow_icon.config(text="❄  ❄  ❄")
+    elif "Rain" in description or "Drizzle" in description:
+        snow_icon.config(text="💧  💧  💧")
+    else:
+        snow_icon.config(text="")
+
+    feels_label.config(
+        text=f"Feels Like: {round(current['apparent_temperature'])}°F"
+    )
+
+    # Weather conditions
+
+    wind = round(current["wind_speed_10m"])
+
+    direction = get_wind_direction(
+        current["wind_direction_10m"]
+    )
+
+    condition_values["Wind Speed:"].config(
+        text=f"{wind} mph {direction}"
+    )
+
+    condition_values["Humidity:"].config(
+        text=f"{current['relative_humidity_2m']}%"
+    )
+
+    # Find the closest hourly visibility reading
+
+    hourly = data["hourly"]
+
+    current_hour = current["time"][:13]
+
+    visibility_index = 0
+
+    for index, time_value in enumerate(hourly["time"]):
+
+        if time_value[:13] == current_hour:
+            visibility_index = index
+            break
+
+    visibility_miles = (
+        hourly["visibility"][visibility_index] / 1609.344
+    )
+
+    condition_values["Visibility:"].config(
+        text=f"{visibility_miles:.1f} mi"
+    )
+
+    pressure = current["surface_pressure"] * 0.029529983
+
+    condition_values["Pressure:"].config(
+        text=f"{pressure:.2f} inHg"
+    )
+
+    # Last updated
+
+    try:
+        update_time = datetime.fromisoformat(current["time"])
+        formatted_time = update_time.strftime("%I:%M %p")
+    except ValueError:
+        formatted_time = current["time"]
+
+    updated_label.config(
+        text=f"Last Updated: {formatted_time}"
+    )
+
+    # Five-day forecast
+
+    for index in range(5):
+
+        date = datetime.strptime(
+            daily["time"][index],
+            "%Y-%m-%d"
+        )
+
+        day_name = (
+            "Today" if index == 0
+            else date.strftime("%a")
+        )
+
+        high = round(
+            daily["temperature_2m_max"][index]
+        )
+
+        low = round(
+            daily["temperature_2m_min"][index]
+        )
+
+        forecast_code = daily["weather_code"][index]
+
+        forecast_description, forecast_icon = (
+            get_weather_description(forecast_code)
+        )
+
+        day_label, icon_label, temp_label = (
+            forecast_labels[index]
+        )
+
+        day_label.config(text=day_name.upper())
+
+        icon_label.config(text=forecast_icon)
+
+        temp_label.config(
+            text=f"{high}° / {low}°"
+        )
+
+    # Alerts are not included in this API request.
+
+    alert_label.config(
+        text="Live forecast connected. Official weather alerts are not connected yet."
+    )
+
+    status_label.config(
+        text="LIVE WEATHER CONNECTED",
+        fg="#20C875"
+    )
+
+    refresh_button.config(
+        state="normal",
+        text="REFRESH\nWEATHER"
+    )
+
+
+# ==========================================
+# WEATHER ERROR
+# ==========================================
+
+def weather_error(error):
+
+    status_label.config(
+        text="WEATHER CONNECTION ERROR",
+        fg=YELLOW
+    )
+
+    alert_label.config(
+        text="Unable to retrieve weather. Check your internet connection and try again."
+    )
+
+    refresh_button.config(
+        state="normal",
+        text="RETRY\nWEATHER"
+    )
+
+    print("WEATHER ERROR:", error)
 
 
 # ==========================================
@@ -407,13 +687,20 @@ tk.Label(
 
 def refresh_display():
 
-    current_time = datetime.now().strftime(
-        "%I:%M %p, %b %d, %Y"
+    refresh_button.config(
+        state="disabled",
+        text="LOADING..."
     )
 
-    updated_label.config(
-        text="Last Updated: " + current_time
+    status_label.config(
+        text="CONNECTING TO WEATHER...",
+        fg=YELLOW
     )
+
+    threading.Thread(
+        target=get_weather,
+        daemon=True
+    ).start()
 
 
 refresh_button = tk.Button(
@@ -434,6 +721,21 @@ refresh_button.pack(
     side="right",
     fill="y"
 )
+
+
+# ==========================================
+# CONNECTION STATUS
+# ==========================================
+
+status_label = tk.Label(
+    window,
+    text="STARTING WEATHER SYSTEM...",
+    font=("Arial", 9, "bold"),
+    fg=YELLOW,
+    bg=BG
+)
+
+status_label.pack(pady=(0, 3))
 
 
 # ==========================================
