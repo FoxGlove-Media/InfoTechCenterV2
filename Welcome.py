@@ -1,4 +1,3 @@
-
 import tkinter as tk
 from tkinter import ttk
 from datetime import datetime
@@ -250,124 +249,23 @@ def show_dashboard():
     )
     welcome.pack(pady=10)
 
-    # Welcome message
+    # =================================
+    # WELCOME MESSAGE
+    # =================================
+
     message = tk.Label(
         window,
-        text="Hello, passenger!",
-        font=("Arial", 18),
-        fg="white",
-        bg="#17202A"
-    )
-    message.pack(pady=5)
-
-    # =================================
-    # PASSENGER NAME
-    # =================================
-
-    name_label = tk.Label(
-        window,
-        text="What is your name?",
+        text="Hello, passenger!\n"
+             "We are happy to have you riding with us!\n\n"
+             "Please sit back, relax,\n"
+             "and enjoy the ride!\n\n"
+             "HAVE A GREAT TRIP!",
         font=("Arial", 16),
-        fg="white",
-        bg="#17202A"
-    )
-    name_label.pack()
-
-    name_entry = tk.Entry(
-        window,
-        font=("Arial", 16),
-        justify="center"
-    )
-    name_entry.pack(pady=5)
-
-    # =================================
-    # DESTINATION
-    # =================================
-
-    destination_label = tk.Label(
-        window,
-        text="Where are we going today?",
-        font=("Arial", 16),
-        fg="white",
-        bg="#17202A"
-    )
-    destination_label.pack(pady=5)
-
-    destination_entry = tk.Entry(
-        window,
-        font=("Arial", 16),
-        justify="center"
-    )
-    destination_entry.pack(pady=5)
-
-    # =================================
-    # DISPLAY RESULT
-    # =================================
-
-    result = tk.Label(
-        window,
-        text="",
-        font=("Arial", 13),
         fg="#58D68D",
         bg="#17202A",
         justify="center"
     )
-    result.pack(pady=5)
-
-    # =================================
-    # START TRIP FUNCTION
-    # =================================
-
-    def start_trip():
-
-        name = name_entry.get().strip()
-        destination = destination_entry.get().strip()
-
-        if not name or not destination:
-            result.config(
-                text="Please enter your name and destination!",
-                fg="#F39C12"
-            )
-            return
-
-        # Remove original welcome message
-        message.destroy()
-
-        # Remove name question and textbox
-        name_label.destroy()
-        name_entry.destroy()
-
-        # Remove destination question and textbox
-        destination_label.destroy()
-        destination_entry.destroy()
-
-        # Remove START JOURNEY button
-        button.destroy()
-
-        # Display passenger welcome
-        result.config(
-            text=f"Hello, {name}!\n"
-                 f"We are happy to have you riding with us, {name}!\n"
-                 f"We're excited to take you to {destination}!\n\n"
-                 "Please buckle up, sit back, relax,\n"
-                 "and enjoy the ride!\n\n"
-                 "HAVE A GREAT TRIP!",
-            fg="#58D68D"
-        )
-
-    # =================================
-    # START BUTTON
-    # =================================
-
-    button = tk.Button(
-        window,
-        text="START JOURNEY",
-        font=("Arial", 16, "bold"),
-        command=start_trip,
-        bg="#2980B9",
-        fg="white"
-    )
-    button.pack(pady=10)
+    message.pack(pady=15)
 
     # =================================
     # EXIT BUTTON
