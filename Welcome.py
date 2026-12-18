@@ -253,20 +253,6 @@ def show_dashboard():
     # WELCOME MESSAGE
     # =================================
 
-    message = tk.Label(
-        window,
-        text="Hello, passenger!\n"
-             "We are happy to have you riding with us!\n\n"
-             "Please sit back, relax,\n"
-             "and enjoy the ride!\n\n"
-             "HAVE A GREAT TRIP!",
-        font=("Arial", 16),
-        fg="#58D68D",
-        bg="#17202A",
-        justify="center"
-    )
-    message.pack(pady=15)
-
     # =================================
     # EXIT BUTTON
     # =================================
