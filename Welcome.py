@@ -182,17 +182,8 @@ def show_seatbelt_screen():
         seatbelt_frame.destroy()
         show_dashboard()
 
-    buckle_button = tk.Button(
-        seatbelt_frame,
-        text="I'M BUCKLED!",
-        font=("Arial", 18, "bold"),
-        command=continue_to_welcome,
-        bg="#2980B9",
-        fg="white",
-        padx=20,
-        pady=10
-    )
-    buckle_button.pack(pady=25)
+    # Wait 5 seconds (5000 milliseconds), then move on
+    window.after(5000, continue_to_welcome)
 
 
 # Start animations
