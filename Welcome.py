@@ -283,7 +283,7 @@ def show_dashboard():
         text="FUEL",
         font=("Arial", 14, "bold"),
         command=open_fuel,
-        bg="#D68910",
+        bg="#2E86C1",
         fg="white",
         width=14,
         height=2
