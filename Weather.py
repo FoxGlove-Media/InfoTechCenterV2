@@ -1,4 +1,3 @@
-
 import tkinter as tk
 from datetime import datetime
 import urllib.request
@@ -15,7 +14,7 @@ import threading
 
 window = tk.Tk()
 window.title("InfoTechCenterV2 - Weather System")
-window.geometry("900x620")
+window.geometry("900x580")
 window.configure(bg="#101820")
 window.resizable(False, False)
 
@@ -86,7 +85,7 @@ def card_title(parent, text):
 # HEADER
 # ==========================================
 
-header = tk.Frame(window, bg=BG, height=58)
+header = tk.Frame(window, bg=BG, height=48)
 header.pack(fill="x", padx=15, pady=(8, 5))
 header.pack_propagate(False)
 
@@ -117,7 +116,7 @@ tk.Frame(
 # TOP SECTION
 # ==========================================
 
-top_section = tk.Frame(window, bg=BG, height=235)
+top_section = tk.Frame(window, bg=BG, height=225)
 top_section.pack(fill="x", padx=15)
 top_section.pack_propagate(False)
 
@@ -129,7 +128,7 @@ top_section.pack_propagate(False)
 current_card = create_card(
     top_section,
     width=510,
-    height=235
+    height=225
 )
 
 current_card.pack(side="left", fill="y", padx=(0, 10))
@@ -166,7 +165,7 @@ temperature_frame.pack(side="left", padx=10, fill="y")
 temperature_label = tk.Label(
     temperature_frame,
     text="--°F",
-    font=("Arial", 59, "bold"),
+    font=("Arial", 50, "bold"),
     fg=WHITE,
     bg=PANEL
 )
@@ -207,7 +206,7 @@ location_label.pack(anchor="w", padx=20, pady=(0, 9))
 conditions_card = create_card(
     top_section,
     width=350,
-    height=235
+    height=225
 )
 
 conditions_card.pack(side="right", fill="y")
@@ -226,7 +225,7 @@ conditions = [
 for name in conditions:
 
     row = tk.Frame(conditions_card, bg=PANEL)
-    row.pack(fill="x", padx=15, pady=7)
+    row.pack(fill="x", padx=15, pady=4)
 
     tk.Label(
         row,
@@ -272,10 +271,10 @@ updated_label.pack(pady=2)
 forecast_card = create_card(
     window,
     width=870,
-    height=170
+    height=160
 )
 
-forecast_card.pack(fill="x", padx=15, pady=10)
+forecast_card.pack(fill="x", padx=15, pady=6)
 
 card_title(forecast_card, "5-DAY FORECAST")
 
@@ -306,7 +305,7 @@ for index in range(5):
     icon_label = tk.Label(
         day_frame,
         text="☁",
-        font=("Segoe UI Emoji", 29),
+        font=("Segoe UI Emoji", 26),
         fg=LIGHT_BLUE,
         bg=PANEL
     )
@@ -351,7 +350,7 @@ bottom_section = tk.Frame(
 bottom_section.pack(
     fill="x",
     padx=15,
-    pady=(0, 10)
+    pady=(0, 6)
 )
 
 bottom_section.pack_propagate(False)
@@ -901,7 +900,7 @@ status_label = tk.Label(
     bg=BG
 )
 
-status_label.pack(pady=(0, 3))
+status_label.pack(pady=(0, 1))
 
 
 # ==========================================
