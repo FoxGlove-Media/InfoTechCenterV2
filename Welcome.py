@@ -189,6 +189,16 @@ def show_seatbelt_screen():
 blink_dots()
 update_loading()
 
+# =================================
+# BUTTON ACTIONS
+# =================================
+
+def open_weather():
+    print("Weather button pressed")   # replace with your weather screen later
+
+
+def open_fuel():
+    print("Fuel button pressed")      # replace with your fuel screen later
 
 # =================================
 # DASHBOARD SCREEN
@@ -250,8 +260,35 @@ def show_dashboard():
     welcome.pack(pady=10)
 
     # =================================
-    # WELCOME MESSAGE
+    # BOTTOM BUTTONS (WEATHER + FUEL)
     # =================================
+
+    button_frame = tk.Frame(window, bg="#17202A")
+    button_frame.pack(side="bottom", pady=15)
+
+    weather_button = tk.Button(
+        button_frame,
+        text="WEATHER",
+        font=("Arial", 14, "bold"),
+        command=open_weather,
+        bg="#2E86C1",
+        fg="white",
+        width=14,
+        height=2
+    )
+    weather_button.pack(side="left", padx=20)
+
+    fuel_button = tk.Button(
+        button_frame,
+        text="FUEL",
+        font=("Arial", 14, "bold"),
+        command=open_fuel,
+        bg="#D68910",
+        fg="white",
+        width=14,
+        height=2
+    )
+    fuel_button.pack(side="left", padx=20)
 
     # =================================
     # EXIT BUTTON
